@@ -1,0 +1,74 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+#fineContainer {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    pointer-events: none;
+}
+
+#fineContainer.hidden {
+    display: none;
+}
+
+.fine-ticket {
+    position: relative;
+    animation: slideIn 0.5s ease-out, slideOut 0.5s ease-in 7.5s;
+}
+
+.fine-image {
+    width: 800px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+}
+
+.fine-value {
+    position: absolute;
+    /* Valores padrão - serão sobrescritos pelo config.lua */
+    top: 58%;
+    left: 31%;
+    transform: translate(-50%, -50%);
+    
+    font-size: 25px;
+    font-weight: bold;
+    color: #000000;
+    text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.3);
+    font-family: Arial, sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Animações */
+@keyframes slideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-100px) scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes slideOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(100px) scale(0.8);
+    }
+}
