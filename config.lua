@@ -6,8 +6,12 @@ Config.Debug = true
 -- Job permitido para aplicar multas
 Config.PoliceJob = 'police'
 
--- Webhook do Discord para logs
-Config.Webhook = 'https://discord.com/api/webhooks/1463330778913177766/Guf5Bouq6nhWfCEMdkQ3HHpgzouaJqFFVPA7hLYj-EVSAI9HiCU_MEPct7IScaG3_q3c'
+-- Integração com PS-Banking
+Config.UseBanking = true -- Se true, em vez de cobrar na hora, gera uma fatura no banco
+Config.BankingDeadline = 3 -- Prazo em dias para pagar a multa antes de dobrar e cobrar
+Config.DoubleOnExpire = true -- Se true, o valor dobra e é cobrado automaticamente
+Config.MaxTotalFine = 100000 -- Limite máximo de segurança para uma única aplicação de multas (evita abusos)
+Config.CheckInterval = 3600000 -- Intervalo de verificação de multas vencidas (ms) - Padrão: 1 hora
 
 -- Configurações do Discord Embed
 Config.DiscordConfig = {
@@ -33,15 +37,30 @@ Config.FineDisplay = {
     }
 }
 
+-- Tabela de Multas (Código de Trânsito)
+Config.Fines = {
+    { label = "Excesso de Velocidade (Leve)", value = 500, category = "Velocidade" },
+    { label = "Excesso de Velocidade (Grave)", value = 1500, category = "Velocidade" },
+    { label = "Avançar Sinal Vermelho", value = 800, category = "Sinalização" },
+    { label = "Estacionamento Proibido", value = 300, category = "Estacionamento" },
+    { label = "Direção Perigosa", value = 2500, category = "Direção" },
+    { label = "Veículo Sem Placa", value = 5000, category = "Documentação" },
+    { label = "Uso de Celular ao Volante", value = 1200, category = "Atenção" },
+    { label = "Condução Sob Efeito de Álcool", value = 10000, category = "Grave" },
+    { label = "Fuga de Abordagem", value = 15000, category = "Grave" },
+    { label = "Veículo Danificado", value = 700, category = "Conservação" },
+}
+
 -- Mensagens
 Config.Locale = {
     no_permission = 'Você não tem permissão para aplicar multas!',
     no_player_nearby = 'Nenhum jogador próximo!',
-    invalid_amount = 'Valor inválido! Digite apenas números.',
+    invalid_amount = 'Nenhuma infração selecionada!',
     insufficient_funds = 'O jogador não tem dinheiro suficiente no banco!',
-    fine_applied = 'Multa de R$%s aplicada com sucesso!',
-    fine_received = 'Você recebeu uma multa de R$%s!',
-    enter_amount = 'Digite o valor da multa (R$):',
+    fine_applied = 'Multa enviada para o Banco! Valor total: R$%s',
+    fine_received = 'Você recebeu multas pendentes no Banco! Total: R$%s',
+    fine_doubled = 'Sua multa de R$%s venceu e o valor dobrou para R$%s!',
+    enter_amount = 'Selecione as infrações:',
     cancel = 'Aplicação de multa cancelada.',
 }
 

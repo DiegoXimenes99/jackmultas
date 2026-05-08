@@ -53,44 +53,62 @@ function OpenFineMenu(target)
         return
     end
     
-    DebugPrint('Opening fine menu for player:', targetPlayer)
+    DebugPrint('Opening multi-select fine menu for player:', targetPlayer)
     
-    -- Input nativo do QBCore
-    local dialog = exports['qb-input']:ShowInput({
-        header = "💰 Aplicar Multa",
-        submitText = "Aplicar",
-        inputs = {
-            {
-                text = Config.Locale.enter_amount,
-                name = "amount",
-                type = "number",
-                isRequired = true,
-                default = ""
-            },
-            {
-                text = "Motivo (opcional)",
-                name = "reason",
-                type = "text",
-                isRequired = false,
-                default = ""
-            }
+    -- Monta as opções para o ox_lib
+    local options = {}
+    for i, fine in ipairs(Config.Fines) do
+        table.insert(options, {
+            label = string.format("%s (R$ %s)", fine.label, QBCore.Shared.CommaValue(fine.value)),
+            value = i
+        })
+    end
+
+    -- Usando ox_lib para um menu de seleção múltipla mais moderno
+    local input = lib.inputDialog('🚔 Código de Trânsito', {
+        {
+            type = 'select',
+            label = 'Selecione as Infrações',
+            options = options,
+            multiple = true,
+            required = true
+        },
+        {
+            type = 'textarea',
+            label = 'Observações Adicionais',
+            placeholder = 'Detalhes do ocorrido...',
+            required = false
         }
     })
-    
-    if dialog then
-        local amount = tonumber(dialog.amount)
-        local reason = dialog.reason or "Não especificado"
-        
-        if not amount or amount <= 0 then
+
+    if input and input[1] then
+        local selectedIndexes = input[1]
+        local observation = input[2] or "Sem observações"
+        local totalAmount = 0
+        local reasons = {}
+
+        for _, index in ipairs(selectedIndexes) do
+            local fine = Config.Fines[index]
+            if fine then
+                totalAmount = totalAmount + fine.value
+                table.insert(reasons, fine.label)
+            end
+        end
+
+        local finalReason = table.concat(reasons, ", ")
+        if observation ~= "" then
+            finalReason = finalReason .. " | Obs: " .. observation
+        end
+
+        if #selectedIndexes == 0 then
             QBCore.Functions.Notify(Config.Locale.invalid_amount, 'error')
-            DebugPrint('Error: Invalid amount entered:', dialog.amount)
             return
         end
+
+        DebugPrint('Triggering server event for fine application - Target:', targetPlayer, 'Indexes:', json.encode(selectedIndexes))
         
-        DebugPrint('Applying fine - Target:', targetPlayer, 'Amount:', amount, 'Reason:', reason)
-        
-        -- Envia para o servidor
-        TriggerServerEvent('police:server:applyFine', targetPlayer, amount, reason)
+        -- Envia os ÍNDICES para o servidor. O servidor calculará o valor real (mais seguro contra exploits)
+        TriggerServerEvent('police:server:applyFine', targetPlayer, selectedIndexes, observation)
     else
         QBCore.Functions.Notify(Config.Locale.cancel, 'error')
         DebugPrint('Fine application cancelled')
